@@ -1,82 +1,56 @@
-import { put, del, list, head } from "@vercel/blob";
+import { put, del, list, head, get } from "@vercel/blob";
 
-export interface NewsItem {
+export interface NewsInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  dateOfNumber: string;
+  profileImage: string;
   id: string;
-  title: string;
-  content: string;
   createdAt: string;
-  updatedAt?: string;
 }
 
-const NEWS_PREFIX = "news/";
+const FOLDER = "folder-input/";
+const pathOf = (id: string) =>
+  `${FOLDER}${id.replace(/[^a-zA-Z0-9_-]/g, "")}.json`;
 
-function getNewsPathname(id: string): string {
-  const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
-  return `${NEWS_PREFIX}${safeId}.json`;
-}
-
-/**
- * Шинэ мэдээ хадгалах эсвэл шинэчлэх (upsert)
- */
-export async function saveNewsItem(item: NewsItem) {
-  const pathname = getNewsPathname(item.id);
-
-  const blob = await put(pathname, JSON.stringify(item, null, 2), {
-    access: "public",
+export async function saveNews(data: NewsInput) {
+  return put(pathOf(data.id), JSON.stringify(data), {
+    access: "private",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
-
-  return blob;
 }
 
-/**
- * ID-аар нэг мэдээг унших
- */
-export async function getNewsItem(id: string): Promise<NewsItem | null> {
-  const pathname = getNewsPathname(id);
-
+export async function getNews(id: string): Promise<NewsInput | null> {
   try {
-    const meta = await head(pathname);
-    const res = await fetch(meta.url, { cache: "no-store" });
-    if (!res.ok) return null;
-
-    const data = (await res.json()) as NewsItem;
-    return data;
-  } catch {
+    const res = await get(pathOf(id), { access: "private" });
+    if (!res || res.statusCode !== 200 || !res.stream) return null;
+    return JSON.parse(await new Response(res.stream).text());
+  } catch (err) {
+    console.error("getNews error:", err);
     return null;
   }
 }
 
-/**
- * Бүх мэдээг жагсааж авах (шинэ нь эхэндээ)
- */
-export async function listNewsItems(): Promise<NewsItem[]> {
-  const { blobs } = await list({ prefix: NEWS_PREFIX });
-
-  const jsonBlobs = blobs.filter((b) => b.pathname.endsWith(".json"));
-
-  const items = await Promise.all(
-    jsonBlobs.map(async (blob) => {
-      const res = await fetch(blob.url, { cache: "no-store" });
-      if (!res.ok) return null;
-      return (await res.json()) as NewsItem;
-    })
-  );
-
-  return items
-    .filter((item): item is NewsItem => item !== null)
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+export async function listNews(): Promise<NewsInput[]> {
+  try {
+    const { blobs } = await list({ prefix: FOLDER });
+    const rows = await Promise.all(
+      blobs
+        .filter((b) => b.pathname.endsWith(".json"))
+        .map((b) => getNews(b.pathname.slice(FOLDER.length, -5)))
     );
+    return rows.filter((x): x is NewsInput => x !== null);
+  } catch (err) {
+    console.error("listNews error:", err);
+    return [];
+  }
 }
 
-/**
- * ID-аар мэдээ устгах
- */
-export async function deleteNewsItem(id: string): Promise<void> {
-  const pathname = getNewsPathname(id);
-  const meta = await head(pathname);
+export async function deleteNews(id: string) {
+  const meta = await head(pathOf(id));
   await del(meta.url);
 }
