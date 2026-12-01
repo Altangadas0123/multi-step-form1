@@ -5,7 +5,7 @@ export const ProfilePhoto = () => {
   return (
     <Field>
       <FieldLabel htmlFor="username">Username</FieldLabel>
-      <Input id="username" autoComplete="off" aria-invalid />
+      
       <FieldError>Choose another username.</FieldError>
     </Field>
   )

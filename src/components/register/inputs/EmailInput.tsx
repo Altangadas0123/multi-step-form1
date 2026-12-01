@@ -1,12 +1,32 @@
-import { Field, FieldError, FieldLabel } from '../../ui/field'
-import { Input } from '../../ui/input'
+import { Field, FieldError, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
 
-export const EmailInput = () => {
+type EmailInputProps = {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+};
+
+export const EmailInput = ({
+  value,
+  error,
+  onChange,
+}: EmailInputProps) => {
   return (
     <Field>
-      <FieldLabel htmlFor="username">Username</FieldLabel>
-      <Input id="username" autoComplete="off" aria-invalid />
-      <FieldError>Choose another username.</FieldError>
+      <FieldLabel htmlFor="email">Email</FieldLabel>
+
+      <Input
+        id="email"
+        type="email"
+        placeholder="Enter your email"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="email"
+        aria-invalid={!!error}
+      />
+
+      {error && <FieldError>{error}</FieldError>}
     </Field>
-  )
-}
+  );
+};

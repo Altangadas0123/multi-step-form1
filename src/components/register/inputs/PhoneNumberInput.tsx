@@ -1,12 +1,36 @@
-import { Field, FieldError, FieldLabel } from '../../ui/field'
-import { Input } from '../../ui/input'
+// PhoneNumberInput.tsx
+import { Field, FieldError, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
 
-export const PhoneNumberInput = () => {
+type PhoneNumberInputProps = {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+};
+
+export const PhoneNumberInput = ({
+  value,
+  error,
+  onChange,
+}: PhoneNumberInputProps) => {
   return (
     <Field>
-      <FieldLabel htmlFor="username">Username</FieldLabel>
-      <Input id="username" autoComplete="off" aria-invalid />
-      <FieldError>Choose another username.</FieldError>
+      <FieldLabel htmlFor="phoneNumber" className={error ? "text-red-400" : ""}>
+        Phone number
+      </FieldLabel>
+
+      <Input
+        id="phoneNumber"
+        type="tel"
+        placeholder="99112233"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="tel"
+        aria-invalid={!!error}
+        className={error ? "border-red-500" : ""}
+      />
+
+      {error && <FieldError className="text-red-400">{error}</FieldError>}
     </Field>
-  )
-}
+  );
+};

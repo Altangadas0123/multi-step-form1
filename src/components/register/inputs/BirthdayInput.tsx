@@ -1,12 +1,34 @@
-import { Field, FieldError, FieldLabel } from '../../ui/field'
-import { Input } from '../../ui/input'
+// BirthdayInput.tsx
+import { Field, FieldError, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
 
-export const BirthdayInput = () => {
+type BirthdayInputProps = {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+};
+
+export const BirthdayInput = ({
+  value,
+  error,
+  onChange,
+}: BirthdayInputProps) => {
   return (
     <Field>
-      <FieldLabel htmlFor="username">Username</FieldLabel>
-      <Input id="username" autoComplete="off" aria-invalid />
-      <FieldError>Choose another username.</FieldError>
+      <FieldLabel htmlFor="dateOfBirth" className={error ? "text-red-400" : ""}>
+        Date of birth
+      </FieldLabel>
+
+      <Input
+        id="dateOfBirth"
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={!!error}
+        className={error ? "border-red-500" : ""}
+      />
+
+      {error && <FieldError className="text-red-400">{error}</FieldError>}
     </Field>
-  )
-}
+  );
+};
