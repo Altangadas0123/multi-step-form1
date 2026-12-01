@@ -1,27 +1,40 @@
+"use server";
+
 import { put, del, list, head, get } from "@vercel/blob";
+import { revalidatePath } from "next/cache";
 
 export interface NewsInput {
   firstName: string;
   lastName: string;
   email: string;
   phoneNumber: string;
-  dateOfNumber: string;
+  dateOfBirth: string;
   profileImage: string;
   id: string;
   createdAt: string;
 }
 
-const FOLDER = "folder-input/";
+const FOLDER = "form-input/";
 const pathOf = (id: string) =>
   `${FOLDER}${id.replace(/[^a-zA-Z0-9_-]/g, "")}.json`;
 
 export async function saveNews(data: NewsInput) {
-  return put(pathOf(data.id), JSON.stringify(data), {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (!token) {
+    throw new Error(
+      "BLOB_READ_WRITE_TOKEN is empty. Add a valid Vercel Blob read-write token to .env.local and restart the dev server."
+    );
+  }
+
+  const res = await put(pathOf(data.id), JSON.stringify(data), {
     access: "private",
     contentType: "application/json",
     addRandomSuffix: false,
     allowOverwrite: true,
+    token,
   });
+  revalidatePath("/");
+  return res;
 }
 
 export async function getNews(id: string): Promise<NewsInput | null> {
@@ -53,4 +66,5 @@ export async function listNews(): Promise<NewsInput[]> {
 export async function deleteNews(id: string) {
   const meta = await head(pathOf(id));
   await del(meta.url);
+  revalidatePath("/");
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   INITIAL_PERSONAL,
   INITIAL_PROFILE,
   INITIAL_SECURITY,
 } from "@/constants/steps";
+import { saveNews } from "../../../../lib/cloud-storage";
 import {
   personalInfoSchema,
   profileSchema,
@@ -15,6 +16,7 @@ import {
   type SecurityInfo,
 } from "@/schema/register.schema";
 import type { z } from "zod";
+import { toast } from "sonner";
 
 type ErrorMap<T> = Partial<Record<keyof T, string>>;
 
@@ -30,6 +32,9 @@ const extractIssues = <T extends object>(result: z.ZodSafeParseResult<T>): Error
 
 export const useRegisterForm = () => {
   const [step, setStep] = useState(1);
+  const recordId = useRef<string | null>(null);
+  const createdAt = useRef<string | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const [personalValues, setPersonalValues] = useState<PersonalInfo>(INITIAL_PERSONAL);
   const [personalErrors, setPersonalErrors] = useState<ErrorMap<PersonalInfo>>({});
@@ -123,6 +128,8 @@ export const useRegisterForm = () => {
   };
 
   const handleRestart = () => {
+    recordId.current = null;
+    createdAt.current = null;
     setPersonalValues(INITIAL_PERSONAL);
     setPersonalErrors({});
     setSecurityValues(INITIAL_SECURITY);
@@ -132,10 +139,14 @@ export const useRegisterForm = () => {
     setStep(1);
   };
 
-  const next = () => {
+  const next = async () => {
+    let validatedPersonal = personalValues;
+    let validatedProfile = profileValues;
+
     if (step === 1) {
       const res = personalInfoSchema.safeParse(personalValues);
       if (!res.success) return setPersonalErrors(extractIssues(res));
+      validatedPersonal = res.data;
       setPersonalValues(res.data);
       setPersonalErrors({});
     }
@@ -149,10 +160,37 @@ export const useRegisterForm = () => {
     if (step === 3) {
       const res = profileSchema.safeParse(profileValues);
       if (!res.success) return setProfileErrors(extractIssues(res));
+      validatedProfile = res.data;
       setProfileErrors({});
     }
 
-    setStep((s) => Math.min(s + 1, 4));
+    if (!recordId.current) recordId.current = crypto.randomUUID();
+    if (!createdAt.current) createdAt.current = new Date().toISOString();
+
+    const data = {
+      ...validatedPersonal,
+      ...validatedProfile,
+      profileImage: validatedProfile.profileImage?.name ?? "",
+      id: recordId.current,
+      createdAt: createdAt.current,
+    };
+    const save = saveQueue.current.then(() => saveNews(data));
+    saveQueue.current = save.then(
+      () => undefined,
+      () => undefined
+    );
+
+    if (step < 3) setStep(Math.min(step + 1, 4));
+
+    try {
+      await save;
+    } catch (error) {
+      console.error("Failed to save registration progress:", error);
+      toast.error("Couldn't save your progress. Please try again.");
+      return;
+    }
+
+    if (step === 3) setStep(4);
   };
 
   const back = () => setStep((s) => Math.max(s - 1, 1));
