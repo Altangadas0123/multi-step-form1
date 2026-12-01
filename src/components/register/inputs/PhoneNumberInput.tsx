@@ -1,36 +1,22 @@
-// PhoneNumberInput.tsx
-import { Field, FieldError, FieldLabel } from "../../ui/field";
-import { Input } from "../../ui/input";
+import { Phone } from "lucide-react";
+import { FormFieldInput } from "./FormFieldInput";
 
 type PhoneNumberInputProps = {
   value: string;
   error?: string;
+  autoFocus?: boolean;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 };
 
-export const PhoneNumberInput = ({
-  value,
-  error,
-  onChange,
-}: PhoneNumberInputProps) => {
-  return (
-    <Field>
-      <FieldLabel htmlFor="phoneNumber" className={error ? "text-red-400" : ""}>
-        Phone number
-      </FieldLabel>
-
-      <Input
-        id="phoneNumber"
-        type="tel"
-        placeholder="99112233"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoComplete="tel"
-        aria-invalid={!!error}
-        className={error ? "border-red-500" : ""}
-      />
-
-      {error && <FieldError className="text-red-400">{error}</FieldError>}
-    </Field>
-  );
-};
+export const PhoneNumberInput = (props: PhoneNumberInputProps) => (
+  <FormFieldInput
+    id="phoneNumber"
+    type="tel"
+    label="Phone number"
+    placeholder="99112233"
+    icon={Phone}
+    autoComplete="tel"
+    {...props}
+  />
+);

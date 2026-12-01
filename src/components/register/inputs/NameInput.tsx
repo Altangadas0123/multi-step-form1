@@ -1,5 +1,5 @@
-import { Field, FieldError, FieldLabel } from "../../ui/field";
-import { Input } from "../../ui/input";
+import { User } from "lucide-react";
+import { FormFieldInput } from "./FormFieldInput";
 
 type NameInputProps = {
   id: string;
@@ -7,31 +7,11 @@ type NameInputProps = {
   placeholder: string;
   value: string;
   error?: string;
+  autoFocus?: boolean;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 };
 
-export const NameInput = ({
-  id,
-  label,
-  placeholder,
-  value,
-  error,
-  onChange,
-}: NameInputProps) => {
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-
-      <Input
-        id={id}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoComplete="off"
-        aria-invalid={!!error}
-      />
-
-      {error && <FieldError>{error}</FieldError>}
-    </Field>
-  );
-};
+export const NameInput = (props: NameInputProps) => (
+  <FormFieldInput icon={User} autoComplete="off" {...props} />
+);

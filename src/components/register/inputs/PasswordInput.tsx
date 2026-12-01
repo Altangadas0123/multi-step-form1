@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { Field, FieldError, FieldLabel } from "../../ui/field";
-import { Input } from "../../ui/input";
+import { Eye, EyeOff, Lock } from "lucide-react";
+import { FormFieldInput } from "./FormFieldInput";
 
 type PasswordInputProps = {
   id?: string;
@@ -11,7 +10,9 @@ type PasswordInputProps = {
   placeholder?: string;
   value?: string;
   error?: string;
+  autoFocus?: boolean;
   onChange?: (value: string) => void;
+  onBlur?: () => void;
 };
 
 export const PasswordInput = ({
@@ -19,39 +20,31 @@ export const PasswordInput = ({
   label = "Password",
   placeholder = "Create a strong password",
   value = "",
-  error,
-  onChange,
+  onChange = () => {},
+  ...props
 }: PasswordInputProps) => {
   const [visible, setVisible] = useState(false);
 
   return (
-    <Field>
-      <FieldLabel htmlFor={id} className={error ? "text-red-400" : ""}>
-        {label}
-      </FieldLabel>
-
-      <div className="relative">
-        <Input
-          id={id}
-          type={visible ? "text" : "password"}
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          autoComplete="new-password"
-          aria-invalid={!!error}
-          className={error ? "border-red-500 pr-10" : "pr-10"}
-        />
-
+    <FormFieldInput
+      id={id}
+      type={visible ? "text" : "password"}
+      label={label}
+      placeholder={placeholder}
+      value={value}
+      icon={Lock}
+      autoComplete="new-password"
+      onChange={onChange}
+      rightSlot={
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          className="absolute top-1/2 right-3.5 -translate-y-1/2 text-[#45556C] hover:text-[#FAF5FF]"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
-      </div>
-
-      {error && <FieldError className="text-red-400">{error}</FieldError>}
-    </Field>
+      }
+      {...props}
+    />
   );
 };

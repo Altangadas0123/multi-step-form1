@@ -5,12 +5,14 @@ type StepPersonalProps = {
   values: PersonalInfo;
   errors: Partial<Record<keyof PersonalInfo, string>>;
   onChange: (field: keyof PersonalInfo, value: string) => void;
+  onBlur: (field: keyof PersonalInfo) => void;
 };
 
 export const StepPersonal = ({
   values,
   errors,
   onChange,
+  onBlur,
 }: StepPersonalProps) => {
   return (
     <div className="space-y-4">
@@ -18,19 +20,22 @@ export const StepPersonal = ({
         <NameInput
           id="firstName"
           label="First name"
-          placeholder="First name"
+          placeholder="e.g. Alex"
           value={values.firstName}
           error={errors.firstName}
+          autoFocus
           onChange={(value) => onChange("firstName", value)}
+          onBlur={() => onBlur("firstName")}
         />
 
         <NameInput
           id="lastName"
           label="Last name"
-          placeholder="Last name"
+          placeholder="e.g. Morgan"
           value={values.lastName}
           error={errors.lastName}
           onChange={(value) => onChange("lastName", value)}
+          onBlur={() => onBlur("lastName")}
         />
       </div>
 
@@ -38,6 +43,7 @@ export const StepPersonal = ({
         value={values.email}
         error={errors.email}
         onChange={(value) => onChange("email", value)}
+        onBlur={() => onBlur("email")}
       />
     </div>
   );
